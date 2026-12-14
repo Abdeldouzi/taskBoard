@@ -1,0 +1,1 @@
+.venv permet d'isoler les dependances.
