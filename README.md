@@ -16,22 +16,21 @@ The project is intentionally simple:
 2. [Create and activate a virtual environment](#2-create-and-activate-a-virtual-environment)
 3. [Install the dependencies](#3-install-the-dependencies)
 4. [Run the application](#4-run-the-application)
-5. [Run with Docker Compose](#5-run-with-docker-compose)
-6. [Interactive documentation](#6-interactive-documentation)
-7. [Request examples](#7-request-examples)
-8. [Run the tests](#8-run-the-tests)
-9. [Environment variables](#9-environment-variables)
-10. [Commit messages](#10-commit-messages)
-11. [Project structure](#11-project-structure)
-12. [Troubleshooting](#12-troubleshooting)
+5. [Interactive documentation](#5-interactive-documentation)
+6. [Request examples](#6-request-examples)
+7. [Run the tests](#7-run-the-tests)
+8. [Environment variables](#8-environment-variables)
+9. [Commit messages](#9-commit-messages)
+10. [Project structure](#10-project-structure)
+11. [Troubleshooting](#11-troubleshooting)
+12. [Launch with Docker](#12-launch-with-docker)
 
 ## 1. Prerequisites
 
 - **Python 3.12**: check with `python3.12 --version` (macOS/Linux) or `py -3.12 --version` (Windows);
 - **pip** (shipped with Python);
 - **curl** (already available on macOS, Linux and Windows 10/11);
-- **Git**, to get the project and for the workshops;
-- **Docker** and **Docker Compose** (optional, to run the API in a container — see [section 5](#5-run-with-docker-compose)): check with `docker --version` and `docker compose version`.
+- **Git**, to get the project and for the workshops.
 
 All the commands below must be run **from the project root folder** (`taskBoard` after `git clone`), the one that contains this README.
 
@@ -64,7 +63,7 @@ pip install -r requirements.txt
 pre-commit install
 ```
 
-`pre-commit install` enables the Git hook that checks commit messages (see [section 10](#10-commit-messages)). Run it once after each `git clone`.
+`pre-commit install` enables the Git hook that checks commit messages (see [section 9](#9-commit-messages)). Run it once after each `git clone`.
 
 The `requirements.txt` file pins exact versions:
 
@@ -102,69 +101,15 @@ By default, Uvicorn only listens on `127.0.0.1`, so only the local machine can r
 - **Data disappears on restart.** Tasks are stored in memory. They are lost every time the server stops, including the automatic restarts triggered by `--reload`.
 - **One server process only.** Each process has its own memory. Do not use the `--workers` option: with several processes, each one would have its own task list and responses would become inconsistent. A database, added in a later workshop, will remove both limits.
 
-## 5. Run with Docker Compose
+## 5. Interactive documentation
 
-### Prerequisites
-
-- **Docker** installed and running (Docker Desktop on Windows/macOS, or the Docker Engine on Linux);
-- **Docker Compose** v2 (the `docker compose` plugin, shipped with recent Docker installs).
-
-No local Python virtual environment is required for this path: the image installs the dependencies itself.
-
-### Start the API
-
-From the project root (the folder that contains `compose.yaml`):
-
-```bash
-docker compose up --build
-```
-
-Or in the background:
-
-```bash
-docker compose up -d --build
-```
-
-Compose builds the `taskboard:dev` image, starts the `api` service, and publishes it on **port 8080** of the host (`127.0.0.1:8080` → container port `8000`).
-
-### Interactive documentation (Docker)
-
-With the container running, open:
-
-- **Swagger UI**: <http://127.0.0.1:8080/docs>
-- Health check: <http://127.0.0.1:8080/health>
-
-### Logs and stop
-
-Follow the logs:
-
-```bash
-docker compose logs -f api
-```
-
-Stop the services (and remove the containers created by Compose):
-
-```bash
-docker compose down
-```
-
-If you started with `docker compose up` (foreground), you can also stop with `Ctrl+C`, then run `docker compose down` if you want to clean up the containers.
-
-### In-memory storage limit
-
-Tasks are still kept **in memory inside the container**. They disappear when the container stops, restarts, or is recreated (`docker compose down`, `docker compose up --build`, crash, etc.). There is no persistence volume in this setup.
-
-## 6. Interactive documentation
-
-With the server running locally (section 4), open in a browser:
+With the server running, open in a browser:
 
 - **Swagger UI**: <http://localhost:8000/docs>. Click a route, then **Try it out** and **Execute** to send a real request;
 - **ReDoc**: <http://localhost:8000/redoc>, a read-only documentation;
 - **Raw OpenAPI schema**: <http://localhost:8000/openapi.json>.
 
-With Docker Compose (section 5), use port **8080** instead, for example <http://127.0.0.1:8080/docs>.
-
-## 7. Request examples
+## 6. Request examples
 
 ### Routes
 
@@ -280,7 +225,7 @@ Invoke-RestMethod -Method Delete -Uri http://localhost:8000/tasks/1
 
 You can also use the interactive documentation (<http://localhost:8000/docs>), which works the same way on every system.
 
-## 8. Run the tests
+## 7. Run the tests
 
 With the virtual environment active, from the project root folder:
 
@@ -299,7 +244,7 @@ To run a single test:
 pytest tests/test_api.py::test_create_and_get_task
 ```
 
-## 9. Environment variables
+## 8. Environment variables
 
 The application works **without any configuration** and without a `.env` file. Two variables let you change the default values:
 
@@ -331,7 +276,7 @@ curl http://localhost:8000/version
 # {"name":"TaskBoard Demo","version":"1.0.1"}
 ```
 
-## 10. Commit messages
+## 9. Commit messages
 
 Commit messages must follow the [Conventional Commits](https://www.conventionalcommits.org/) convention:
 
@@ -376,7 +321,7 @@ Fix the message and commit again. Merge commits created by Git (`Merge branch ..
 
 > This check runs on your machine only. It can be skipped with `git commit --no-verify`, so it is a safety net, not a guarantee. A CI pipeline can enforce it for everyone.
 
-## 11. Project structure
+## 10. Project structure
 
 ```
 taskBoard/
@@ -400,7 +345,7 @@ taskBoard/
 
 The routes (`main.py`) do not know how tasks are stored: they only go through the methods of `store.py`. To use a database later, only `store.py` will need to be replaced.
 
-## 12. Troubleshooting
+## 11. Troubleshooting
 
 **`ModuleNotFoundError: No module named 'fastapi'`, or `uvicorn` / `pytest` not found**
 The virtual environment is not active, or the dependencies are not installed. Activate it (section 2), check that the prompt shows `(.venv)`, then run `pip install -r requirements.txt` again.
@@ -438,10 +383,10 @@ The data sent is invalid. The `detail` field of the response tells where the err
 The `APP_VERSION` or `APP_NAME` variable is probably set in your terminal. The test expects the default values (`TaskBoard`, `1.0.0`). Remove them with `unset APP_VERSION APP_NAME` (macOS/Linux) or `Remove-Item Env:APP_VERSION, Env:APP_NAME` (PowerShell), then run `pytest` again.
 
 **`curl` in PowerShell fails on `-X` or `-H`**
-Use `curl.exe` instead of `curl`, or `Invoke-RestMethod` (see section 7).
+Use `curl.exe` instead of `curl`, or `Invoke-RestMethod` (see section 6).
 
 **My commit is rejected with `Conventional Commit ... Failed`**
-The message does not follow the convention (section 10). Start it with an allowed type followed by `: `, for example `feat: add task search`. To fix the message you just typed, run `git commit --edit --file=.git/COMMIT_EDITMSG`.
+The message does not follow the convention (section 9). Start it with an allowed type followed by `: `, for example `feat: add task search`. To fix the message you just typed, run `git commit --edit --file=.git/COMMIT_EDITMSG`.
 
 **`git revert` is rejected**
 Git's default revert message (`Revert "feat: ..."`) does not follow the convention. Run `git revert --no-commit <commit>`, then `git commit -m "revert: <what you undo>"`.
@@ -451,6 +396,62 @@ The hook is not enabled in this clone. Activate the virtual environment and run 
 
 **`pre-commit: command not found`**
 The virtual environment is not active, or the dependencies are not installed (see sections 2 and 3).
+
+## 12. Launch with Docker
+
+This section is enough to run TaskBoard after pulling the branch. You do **not** need a local Python install or a virtual environment.
+
+### Prerequisites
+
+- **Docker** installed and running (Docker Desktop on Windows/macOS, or Docker Engine on Linux);
+- **Docker Compose** v2 (`docker compose` plugin).
+
+Check:
+
+```bash
+docker --version
+docker compose version
+```
+
+### Start
+
+From the project root (the folder that contains `compose.yaml` and this README):
+
+```bash
+docker compose up --build
+```
+
+In the background:
+
+```bash
+docker compose up -d --build
+```
+
+The API is available on port **8080** (`127.0.0.1:8080` → container port `8000`).
+
+### Docs and quick check
+
+- Swagger UI: <http://127.0.0.1:8080/docs>
+- Health: <http://127.0.0.1:8080/health> → `{"status":"ok"}`
+
+### Logs
+
+```bash
+docker compose logs -f api
+```
+
+### Stop
+
+```bash
+docker compose down
+```
+
+If you started in the foreground with `docker compose up`, you can also stop with `Ctrl+C`, then run `docker compose down` to remove the containers.
+
+### In-memory storage
+
+Tasks are stored **in memory** inside the container. They are lost when the container stops, restarts, or is recreated (`docker compose down`, rebuild, crash, etc.). There is no database and no persistence volume in this setup.
+
 ## Règle de collaboration
 
 Avant de fusionner : exécuter les tests.
