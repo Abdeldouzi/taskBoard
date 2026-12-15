@@ -23,6 +23,7 @@ The project is intentionally simple:
 9. [Commit messages](#9-commit-messages)
 10. [Project structure](#10-project-structure)
 11. [Troubleshooting](#11-troubleshooting)
+12. [Launch with Docker](#12-launch-with-docker)
 
 ## 1. Prerequisites
 
@@ -335,6 +336,9 @@ taskBoard/
 ├── pytest.ini           pytest configuration
 ├── .pre-commit-config.yaml  Git hook checking commit messages
 ├── requirements.txt     pinned dependencies
+├── dockerfile           image definition for the API
+├── compose.yaml         Docker Compose service (port 8080)
+├── .dockerignore        files excluded from the build context
 ├── .gitignore           files not to version (.venv, caches…)
 └── README.md
 ```
@@ -392,6 +396,62 @@ The hook is not enabled in this clone. Activate the virtual environment and run 
 
 **`pre-commit: command not found`**
 The virtual environment is not active, or the dependencies are not installed (see sections 2 and 3).
+
+## 12. Launch with Docker
+
+This section is enough to run TaskBoard after pulling the branch. You do **not** need a local Python install or a virtual environment.
+
+### Prerequisites
+
+- **Docker** installed and running (Docker Desktop on Windows/macOS, or Docker Engine on Linux);
+- **Docker Compose** v2 (`docker compose` plugin).
+
+Check:
+
+```bash
+docker --version
+docker compose version
+```
+
+### Start
+
+From the project root (the folder that contains `compose.yaml` and this README):
+
+```bash
+docker compose up --build
+```
+
+In the background:
+
+```bash
+docker compose up -d --build
+```
+
+The API is available on port **8080** (`127.0.0.1:8080` → container port `8000`).
+
+### Docs and quick check
+
+- Swagger UI: <http://127.0.0.1:8080/docs>
+- Health: <http://127.0.0.1:8080/health> → `{"status":"ok"}`
+
+### Logs
+
+```bash
+docker compose logs -f api
+```
+
+### Stop
+
+```bash
+docker compose down
+```
+
+If you started in the foreground with `docker compose up`, you can also stop with `Ctrl+C`, then run `docker compose down` to remove the containers.
+
+### In-memory storage
+
+Tasks are stored **in memory** inside the container. They are lost when the container stops, restarts, or is recreated (`docker compose down`, rebuild, crash, etc.). There is no database and no persistence volume in this setup.
+
 ## Règle de collaboration
 
 Avant de fusionner : exécuter les tests.
