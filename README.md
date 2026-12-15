@@ -397,3 +397,38 @@ The virtual environment is not active, or the dependencies are not installed (se
 Avant de fusionner : exécuter les tests.
 
 Avant de fusionner : faire relire  la modification.
+## Lancer TaskBoard avec Docker
+### Prérequis
+- Docker installé (Docker Desktop ou Docker Engine)
+- Docker Compose v2 (commande `docker compose`)
+
+Vérification :
+```bash
+docker --version
+docker compose version
+```
+
+### Lancement
+À la racine du projet :
+```bash
+docker compose up -d --build
+```
+
+L'API est ensuite accessible sur http://127.0.0.1:8080
+
+### Documentation de l'API
+La documentation interactive est disponible sur :
+http://127.0.0.1:8080/docs
+
+### Logs
+```bash
+docker compose logs -f api
+```
+(`Ctrl + C` pour quitter l'affichage des logs)
+
+### Arrêt
+```bash
+docker compose down
+```
+### Limite : stockage en mémoire
+Les tâches sont stockées uniquement en mémoire vive. Elles sont perdues à chaque redémarrage ou arrêt du conteneur (`docker compose restart`, `docker compose down`…). Ajouter un volume ne suffit pas, car l'application n'écrit pas ses tâches dans un fichier. Pour les conserver, il faudrait les enregistrer dans un fichier ou une base de données (par exemple SQLite), puis monter un volume sur ce dossier.
