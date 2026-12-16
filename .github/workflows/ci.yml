@@ -19,4 +19,4 @@ jobs:
       - name: Run tests
         run: python -m pytest -v
       - name: Build image
-        run: docker build -t taskboard:${{ github.sha }}
+        run: docker build -t taskboard:${{ github.sha }} .
