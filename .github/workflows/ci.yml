@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Install dev dependencies
+      - name: Install Ruff
         run: python -m pip install -r requirements-dev.txt
-      - name: Run Ruff
+      - name: Lint
         run: python -m ruff check app tests --select F401,F821
