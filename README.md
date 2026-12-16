@@ -457,3 +457,28 @@ Tasks are stored **in memory** inside the container. They are lost when the cont
 Avant de fusionner : exécuter les tests.
 
 Avant de fusionner : faire relire  la modification.
+
+## Release delivery
+
+Build the image, then start the stack with `compose.release.yaml` (image `taskboard:1.0.1`, no local build step):
+
+```bash
+docker build -t taskboard:1.0.1 .
+docker compose -f compose.release.yaml up -d
+```
+
+Check that the API answers:
+
+```bash
+curl http://127.0.0.1:8080/health
+# {"status":"ok"}
+
+curl http://127.0.0.1:8080/version
+# {"name":"TaskBoard","version":"1.0.1"}
+```
+
+Stop:
+
+```bash
+docker compose -f compose.release.yaml down
+```
