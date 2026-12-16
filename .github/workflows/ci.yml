@@ -17,4 +17,4 @@ jobs:
  - name: Install dependencies
  run: pip install --no-cache-dir -r requirements.txt
  - name: Run tests
- run: python -m pytest -v
+ run: pytest -v
