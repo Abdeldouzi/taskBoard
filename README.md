@@ -432,3 +432,35 @@ docker compose down
 ```
 ### Limite : stockage en mémoire
 Les tâches sont stockées uniquement en mémoire vive. Elles sont perdues à chaque redémarrage ou arrêt du conteneur (`docker compose restart`, `docker compose down`…). Ajouter un volume ne suffit pas, car l'application n'écrit pas ses tâches dans un fichier. Pour les conserver, il faudrait les enregistrer dans un fichier ou une base de données (par exemple SQLite), puis monter un volume sur ce dossier.
+## Livraison (release 1.0.1)
+
+La configuration de livraison est dans `compose.release.yaml`. Elle utilise l'image
+`taskboard:1.0.1` (sans build) et publie l'API uniquement en local sur le port 8080.
+
+### 1. Construire l'image
+
+```bash
+docker build -t taskboard:1.0.1 .
+```
+
+### 2. Lancer avec le fichier release
+
+```bash
+docker compose -f compose.release.yaml up -d
+```
+
+### 3. Vérifier
+
+```bash
+docker compose -f compose.release.yaml ps      # le service api doit être "running"
+docker compose -f compose.release.yaml logs api
+curl http://127.0.0.1:8080/
+```
+
+L'API répond sur http://127.0.0.1:8080 (port 8000 dans le conteneur).
+
+### 4. Arrêter
+
+```bash
+docker compose -f compose.release.yaml down
+```
